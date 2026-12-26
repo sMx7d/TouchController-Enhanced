@@ -16,12 +16,14 @@ import top.fifthlight.touchcontroller.common.control.action.ButtonTrigger
 object JButtonTrigger : JObj<ButtonTrigger>() {
     val down by JFieldMaybe(ButtonTrigger::down, JWidgetTriggerAction)
     val press by JFieldMaybe(ButtonTrigger::press, JString)
+    val pressRawKey by JFieldMaybe(ButtonTrigger::pressRawKey, JInt)
     val release by JFieldMaybe(ButtonTrigger::release, JWidgetTriggerAction)
     val doubleClick by JFieldMaybe(ButtonTrigger::doubleClick, JDoubleClickTrigger)
 
     override fun FieldsValues.deserializeOrThrow(path: NodePath) = ButtonTrigger(
         down = +down,
         press = +press,
+        pressRawKey = +pressRawKey,
         release = +release,
         doubleClick = (+doubleClick) ?: ButtonTrigger.DoubleClickTrigger(),
     )

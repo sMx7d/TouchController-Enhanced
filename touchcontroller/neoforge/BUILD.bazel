@@ -55,3 +55,36 @@ unified_jar(
     visibility = ["//visibility:public"],
     deps = touchcontroller_common_deps | touchcontroller_neoforge_deps | combine_unified_deps | touchcontroller_unified_deps,
 )
+
+_only_1_21_1_deps = {
+    k: v
+    for k, v in (touchcontroller_common_deps | touchcontroller_neoforge_deps | combine_unified_deps | touchcontroller_unified_deps).items()
+    if not any([
+        "1-21-10" in k,
+        "1-21-11" in k,
+        "26-" in k,
+        "texture-vanilla" in k,
+        "blackstone-vanilla" in k,
+    ])
+}
+
+_only_1_21_1_rules = {
+    k: v
+    for k, v in (touchcontroller_neoforge_config | combine_unified_neoforge | touchcontroller_unified_neoforge).items()
+    if k in _only_1_21_1_deps
+}
+
+unified_jar(
+    name = "neoforge_1_21_1",
+    deps_versions = {k: v for k, v in touchcontroller_deps_versions.items() if k in _only_1_21_1_deps},
+    merge_deps = touchcontroller_merge_deps,
+    neoforge_mod_toml = ":neoforge_mod_toml",
+    neoforge_rules = _only_1_21_1_rules,
+    resources = {
+        ":icon": "touchcontroller/neoforge",
+        ":banner": "touchcontroller/neoforge",
+    },
+    versions = ["1.21.1"],
+    visibility = ["//visibility:public"],
+    deps = _only_1_21_1_deps,
+)

@@ -12,6 +12,7 @@ import kotlin.uuid.Uuid
 data class ButtonTrigger(
     val down: WidgetTriggerAction? = null,
     val press: String? = null,
+    val pressRawKey: Int? = null,
     val release: WidgetTriggerAction? = null,
     val doubleClick: DoubleClickTrigger = DoubleClickTrigger(),
 ) {
@@ -58,6 +59,18 @@ data class ButtonTrigger(
                 }
                 repeat(pressCount) {
                     state.click()
+                }
+            }
+        }
+        if (pressRawKey != null && (clicked || pressCount > 0)) {
+            val rawState = context.keyBindingHandler.getRawKeyState(pressRawKey)
+            if (rawState != null) {
+                if (clicked) {
+                    rawState.clicked = true
+                } else {
+                    repeat(pressCount) {
+                        rawState.tap()
+                    }
                 }
             }
         }

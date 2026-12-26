@@ -22,6 +22,7 @@ sealed class WidgetTriggerAction {
     enum class Type(val nameId: Identifier) {
         NONE(Texts.WIDGET_TRIGGER_NONE),
         KEY(Texts.WIDGET_TRIGGER_KEY),
+        RAW_KEY(Texts.WIDGET_TRIGGER_RAW_KEY),
         GAME(Texts.WIDGET_TRIGGER_GAME_ACTION),
         PLAYER(Texts.WIDGET_TRIGGER_PLAYER_ACTION),
         LAYER_CONDITION(Texts.WIDGET_TRIGGER_LAYER_CONDITION),
@@ -91,6 +92,67 @@ sealed class WidgetTriggerAction {
                                 keyBindingState.clearLock(uuid)
                             } else {
                                 keyBindingState.addLock(uuid, tick)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    sealed class RawKey : WidgetTriggerAction() {
+        override val actionType
+            get() = Type.RAW_KEY
+
+        private companion object {
+            private val keyBindingHandler: KeyBindingHandler = KeyBindingHandlerFactory.of()
+        }
+
+        abstract val keyCode: Int?
+        protected val rawKeyState
+            get() = keyCode?.let { keyBindingHandler.getRawKeyState(it) }
+
+        data class Click(
+            override val keyCode: Int? = null,
+            val keepInClientTick: Boolean = true,
+        ) : RawKey() {
+            override fun trigger(uuid: Uuid, tick: Int, player: PlayerHandle) {
+                rawKeyState?.let { state ->
+                    if (keepInClientTick) {
+                        state.clicked = true
+                    } else {
+                        state.tap()
+                    }
+                }
+            }
+        }
+
+        data class Lock(
+            override val keyCode: Int? = null,
+            val lockType: Key.Lock.LockActionType = Key.Lock.LockActionType.INVERT,
+        ) : RawKey() {
+            override fun refresh(uuid: Uuid, tick: Int) {
+                rawKeyState?.refreshLock(uuid, tick)
+            }
+
+            override fun hasLock(uuid: Uuid): Boolean = rawKeyState?.getLock(uuid) == true
+
+            override fun trigger(uuid: Uuid, tick: Int, player: PlayerHandle) {
+                rawKeyState?.let { state ->
+                    when (lockType) {
+                        Key.Lock.LockActionType.START -> {
+                            state.addLock(uuid, tick)
+                        }
+
+                        Key.Lock.LockActionType.STOP -> {
+                            state.clearLock(uuid)
+                        }
+
+                        Key.Lock.LockActionType.INVERT -> {
+                            if (state.getLock(uuid)) {
+                                state.clearLock(uuid)
+                            } else {
+                                state.addLock(uuid, tick)
                             }
                         }
                     }

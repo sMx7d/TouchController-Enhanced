@@ -39,6 +39,26 @@ object JKeyLock : JObj<WidgetTriggerAction.Key.Lock>() {
     )
 }
 
+object JRawKeyClick : JObj<WidgetTriggerAction.RawKey.Click>() {
+    val keyCode by JFieldMaybe(WidgetTriggerAction.RawKey.Click::keyCode, JInt)
+    val keepInClientTick by JFieldMaybe(WidgetTriggerAction.RawKey.Click::keepInClientTick, JBoolean)
+
+    override fun FieldsValues.deserializeOrThrow(path: NodePath) = WidgetTriggerAction.RawKey.Click(
+        keyCode = +keyCode,
+        keepInClientTick = (+keepInClientTick) ?: true,
+    )
+}
+
+object JRawKeyLock : JObj<WidgetTriggerAction.RawKey.Lock>() {
+    val keyCode by JFieldMaybe(WidgetTriggerAction.RawKey.Lock::keyCode, JInt)
+    val lockType by JFieldMaybe(WidgetTriggerAction.RawKey.Lock::lockType, JLockActionType)
+
+    override fun FieldsValues.deserializeOrThrow(path: NodePath) = WidgetTriggerAction.RawKey.Lock(
+        keyCode = +keyCode,
+        lockType = (+lockType) ?: WidgetTriggerAction.Key.Lock.LockActionType.INVERT,
+    )
+}
+
 object JGameTriggerAction : JObj<WidgetTriggerAction.Game>() {
     val action by str(JGameActionInstance, WidgetTriggerAction.Game::action)
 
@@ -78,6 +98,8 @@ object JLayerDisable : JObj<WidgetTriggerAction.LayerCondition.Disable>() {
 val JWidgetTriggerAction = sealedByName {
     "click" encodes subtype<WidgetTriggerAction.Key.Click>(JKeyClick)
     "lock" encodes subtype<WidgetTriggerAction.Key.Lock>(JKeyLock)
+    "raw_key_click" encodes subtype<WidgetTriggerAction.RawKey.Click>(JRawKeyClick)
+    "raw_key_lock" encodes subtype<WidgetTriggerAction.RawKey.Lock>(JRawKeyLock)
     "game" encodes subtype<WidgetTriggerAction.Game>(JGameTriggerAction)
     "player" encodes subtype<WidgetTriggerAction.Player>(JPlayerTriggerAction)
     "layer_toggle" encodes subtype<WidgetTriggerAction.LayerCondition.Toggle>(JLayerToggle)

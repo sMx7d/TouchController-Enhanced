@@ -70,5 +70,11 @@ fun RegularTab(component: TabComponent.Regular) {
             value = config.quickHandSwap,
             onValueChanged = { update { copy(quickHandSwap = it) } }
         )
+        SwitchPreferenceItem(
+            title = Text.translatable(Texts.SCREEN_CONFIG_GENERAL_REGULAR_SHOW_MENU_CLOSE_BUTTON_TITLE),
+            description = Text.translatable(Texts.SCREEN_CONFIG_GENERAL_REGULAR_SHOW_MENU_CLOSE_BUTTON_DESCRIPTION),
+            value = config.showMenuCloseButton,
+            onValueChanged = { update { copy(showMenuCloseButton = it) } }
+        )
     }
 }

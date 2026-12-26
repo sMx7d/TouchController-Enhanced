@@ -9,11 +9,13 @@ import net.minecraft.client.KeyMapping
 import net.minecraft.client.Minecraft
 import net.minecraft.client.Options
 import net.minecraft.network.chat.Component
+import org.lwjgl.glfw.GLFW
 import top.fifthlight.combine.backend.minecraft.text.v1_21_1.TextImpl
 import top.fifthlight.combine.core.data.Text
 import top.fifthlight.touchcontroller.common.gal.key.DefaultKeyBindingType
 import top.fifthlight.touchcontroller.common.gal.key.KeyBindingHandler
 import top.fifthlight.touchcontroller.common.gal.key.KeyBindingState
+import top.fifthlight.touchcontroller.common.gal.key.RawKeyState
 import top.fifthlight.touchcontroller.extension.v1_21_1.ClickableKeyBinding
 
 private fun KeyMapping.click() {
@@ -51,6 +53,20 @@ abstract class AbstractKeyBindingHandlerImpl : KeyBindingHandler {
     protected val client: Minecraft = Minecraft.getInstance()
     protected val options: Options = client.options
     private val state = mutableMapOf<KeyMapping, KeyBindingStateImpl>()
+    private val rawKeyStates = mutableMapOf<Int, RawKeyState>()
+
+    private fun dispatchRawKey(keyCode: Int, pressed: Boolean) {
+        client.execute {
+            val action = if (pressed) GLFW.GLFW_PRESS else GLFW.GLFW_RELEASE
+            client.keyboardHandler.keyPress(client.window.window, keyCode, 0, action, 0)
+        }
+    }
+
+    override fun getRawKeyState(keyCode: Int): RawKeyState = rawKeyStates.getOrPut(keyCode) {
+        RawKeyState(keyCode, ::dispatchRawKey)
+    }
+
+    override fun getExistingRawKeyStates(): Collection<RawKeyState> = rawKeyStates.values
 
     abstract fun getKeyBinding(name: String): KeyMapping?
     abstract fun getAllKeyBinding(): Map<String, KeyMapping>

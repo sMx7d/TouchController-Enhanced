@@ -10,6 +10,7 @@ kt_merge_library(
         "//touchcontroller/common/assets",
         "//touchcontroller/common/config/preset",
         "//touchcontroller/common/control/builtin",
+        "//touchcontroller/common/control/widget/custom",
         "//touchcontroller/resources/lang:text_binding",
         "//touchcontroller/resources/texture:texture_set_lib",
     ],

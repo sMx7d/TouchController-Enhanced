@@ -1,106 +1,94 @@
-# TouchController
+# TouchController-Enhanced (1.21.1 NeoForge)
 
-这里是 TouchController 组织的代码集中存储仓库。
+An enhanced fork of **[TouchController](https://github.com/TouchController/TouchController)** designed so you can play **Minecraft 1.21.1 (NeoForge)** on a tablet browser without ever needing a virtual keyboard.
 
-This is the central repository of TouchController organization.
-
----
-
-**TouchController**
-
-<img src="touchcontroller/resources/texture/banner.png" width="512" height="128" />
-
-一款 Minecraft：Java 版的模组，添加了类基岩版的触摸控制系统。
-
-A mod for Minecraft: Java Edition, adding touch control system like the Bedrock Edition.
-
-License: LGPL-3.0-or-later
-
-[GitHub](https://github.com/TouchController/TouchController/tree/master/touchcontroller) | [Modrinth](https://modrinth.com/project/U7KwGAnT) | [MCMOD](https://www.mcmod.cn/class/17432.html) | [CurseForge](https://www.curseforge.com/minecraft/mc-mods/touchcontroller)
+> **Upstream credit:** Forked from [TouchController/TouchController](https://github.com/TouchController/TouchController) (`0.3.2`) by `fifth_light` and contributors. Licensed under **LGPL-3.0-or-later**.
 
 ---
 
-**Combine**
+## What's New in TouchController-Enhanced
 
-<img src="combine/resources/banner.png" width="512" height="128" />
+### 1. Add Any Key to the HUD (Game Keybindings + Raw Keyboard Keys)
+- **Game Keybindings:** Pick any vanilla or modded Minecraft `KeyBinding`, grouped by category.
+- **Raw Keyboard Keys:** Trigger physical GLFW keys that don't have a Minecraft keybinding (`F1–F12`, `Esc`, `Tab`, `Enter`, `Space`, arrows, `Shift`/`Ctrl`/`Alt`, `0–9`, `A–Z`, symbols).
+- **Trigger Modes:** Every added key button supports:
+  - **Hold** — held down while your finger is on it
+  - **Tap** — single key press
+  - **Toggle** — tap once to lock/hold, tap again to release
+- **Searchable Picker & Custom Labels:** Search keys by name, give each button a short custom label (e.g. `F3`, `Q`, `Tab`), and add/remove keys with one tap.
 
-一个为 Minecraft：Java 版制作的 GUI 库。支持以 Compose 的风格构建跨 Minecraft 版本的 UI。
+### 2. Works in Both Preset Mode and Custom Layout Mode
+- **Built-in Preset Mode (`Touch Settings → Control Presets → Customize keys & buttons`):**
+  - **Added keys tab:** Add, select, rename, or delete extra key buttons.
+  - **Free-position drag canvas:** Drag any added key freely anywhere on screen over a preview of your default buttons (with automatic anchor alignment so buttons stay in place when resizing).
+  - **Default buttons tab:** Toggle built-in HUD buttons on/off (`Movement`, `Jump`, `Sneak / Dismount`, `Sprint`, `Attack`, `Use`, `Inventory`, `Shield`, `Boat controls`, `Ascend / Descend`).
+- **Custom Layout Editor (`Touch Settings → Custom Layout → Widgets`):**
+  - Quick **`+ Add Key`** button to drop a pre-labeled, pre-wired key widget directly onto the current layer.
+  - New **Keyboard key** trigger option in **Properties → Trigger**.
 
-A GUI library for Minecraft: Java Edition. It supports building cross-version Minecraft UIs in a Compose-like style.
-
-License: LGPL-3.0-or-later
-
-[GitHub](https://github.com/TouchController/TouchController/tree/master/combine)
-
----
-
-**BlazeRod**
-
-一个为 Minecraft：Java 版制作的模型渲染库。支持渲染 glTF、PMX 等复杂模型，也支持渲染基岩版实体模型，并支持骨骼动画、形态键（变形目标）等高级渲染特性。
-
-A model rendering library for Minecraft: Java Edition. It supports rendering complex models such as glTF and PMX, as well as Bedrock Edition entity models, and includes advanced rendering features like skeletal animation and morph targets (shape keys).
-
-License: LGPL-3.0-or-later
-
-
-[GitHub](https://github.com/TouchController/TouchController/tree/master/blazerod)
-
----
-
-**ArmorStand**
-
-一款 Minecraft：Java 版的模型渲染模组，使用 BlazeRod 进行渲染，支持替换玩家模型。
-
-A model rendering mod for Minecraft: Java Edition, using BlazeRod for rendering, and supports replacing player models.
-
-[GitHub](https://github.com/TouchController/TouchController/tree/master/armorstand) | [Modrinth](https://modrinth.com/project/tLPuDSOw) | [MCMOD](https://www.mcmod.cn/class/20046.html)
+### 3. Non-Overlaid `X` / `Esc` Close Button for Menus & Modded Screens
+- Automatically injects a `20×20` **`X`** button on closable vanilla and modded screens (`AbstractContainerScreen`, menus, inventories, chests, modded tabs).
+- Placed **outside** container GUI frames and checked recursively against existing widget and container bounds so it does not overlap slots or modded tabs.
+- Sends an `Esc` key event first (so sub-tabs and search bars back out cleanly) and falls back to `screen.onClose()`.
+- Skips the Title Screen, loading screens, and TouchController's own settings screens.
+- Toggleable in **Touch Settings → Regular → Menu close button (X / Esc)**.
 
 ---
 
-**AuthProxy**
+## Requirements
 
-一款 Minecraft：Java 版的模组，允许为服务器验证使用代理。
-
-A mod for Minecraft: Java Edition, allowing using proxies for server authentication.
-
-License: LGPL-3.0-or-later
-
-[GitHub](https://github.com/TouchController/TouchController/tree/master/authproxy) | [Modrinth](https://modrinth.com/project/MpkTIzfT) | [MCMOD](https://www.mcmod.cn/class/19352.html)
+- **Minecraft:** `1.21.1`
+- **Mod Loader:** **NeoForge**
+- **Required Dependency:** [Kotlin for Forge](https://modrinth.com/mod/kotlin-for-forge)
 
 ---
 
-**BlazeSDL**
+## Installation
 
-一款 Minecraft：Java 版的模组，将窗口管理库替换为 SDL3。
-
-A mod for Minecraft：Java Edition, replacing window management library to SDL3.
-
-License: LGPL-3.0-or-later
-
-[GitHub](https://github.com/TouchController/TouchController/tree/master/blazesdl) | [Modrinth](https://modrinth.com/project/QDgSARKw) | [MCMOD](https://www.mcmod.cn/class/25913.html)
+1. Install **NeoForge** for Minecraft `1.21.1`.
+2. Download **[Kotlin for Forge](https://modrinth.com/mod/kotlin-for-forge)** for `1.21.1` NeoForge and place it in your `mods` folder.
+3. Download **`TouchController-neoforge-1.21.1-custom.jar`** from [Releases](https://github.com/sMx7d/TouchController-Enhanced/releases) and place it in your `mods` folder (remove any older TouchController JAR first).
+4. Launch Minecraft.
 
 ---
 
-**rules_mc**
+## Usage
 
-一款用于在 Bazel 内下载获取 Minecraft 官方客户端 + 服务端，以及依赖库的规则。
-
-A Bazel rule to download Minecraft official client + server, and their library dependencies.
-
-License: Apache-2.0
-
-[GitHub](https://github.com/TouchController/rules_mc)
+| Goal | Where to go |
+| --- | --- |
+| Add/remove keys in **Preset mode** | `Controls → Touch Settings… → Control Presets → Customize keys & buttons` |
+| Move added keys | Drag them directly on the preview canvas in **Customize keys & buttons** |
+| Hide default HUD buttons | **Customize keys & buttons → Default buttons** tab |
+| Add a key in **Custom Layout mode** | `Touch Settings… → Custom Layout → Widgets → + Add Key` |
+| Toggle the `X` / `Esc` menu button | `Touch Settings… → Regular → Menu close button (X / Esc)` |
 
 ---
 
-## Translating
+## Building from Source
 
-We are using Weblate Platform to translate our projects. You can help us by joining
-[our project](https://hosted.weblate.org/projects/touchcontroller) to contribute translations!
+This repository uses **Bazel** (via [Bazelisk](https://github.com/bazelbuild/bazelisk)) — there is no Gradle setup.
 
-Thanks to every translate contributor for making our projects multilingual!
+### Prerequisites
+- [Bazelisk](https://github.com/bazelbuild/bazelisk)
+- Android SDK (`build-tools >= 35.0.0`) and Android NDK, with `ANDROID_HOME` and `ANDROID_NDK_HOME` set
+- **Windows:** Keep the checkout in a **short ASCII-only path** (no spaces or non-ASCII characters, e.g. `C:\tc_build`), and set `BAZEL_SH` to Git Bash (`C:\Program Files\Git\bin\bash.exe`) with `MSYS_NO_PATHCONV=1`.
 
-## Environment setup guide
+### Build the 1.21.1 NeoForge JAR
+```bash
+bazel build --worker_max_instances=2 //touchcontroller/neoforge:neoforge_1_21_1
+```
 
-Want to improve the code? Or just want to compile the mods yourself? Welcome! Read [this document](ENVIRONMENT_SETUP.md)
-to set up your environment.
+The output JAR is generated at:
+```text
+bazel-bin/touchcontroller/neoforge/neoforge_1_21_1.jar
+```
+
+> **Tip:** The upstream `//touchcontroller/neoforge` target builds *all* supported Minecraft versions at once and can hit `OutOfMemoryError` on lower-RAM machines. Building `//touchcontroller/neoforge:neoforge_1_21_1` compiles only `1.21.1` NeoForge.
+
+See [ENVIRONMENT_SETUP.md](ENVIRONMENT_SETUP.md) for upstream environment details.
+
+---
+
+## License
+
+This project follows the upstream **GNU Lesser General Public License v3.0 or later (`LGPL-3.0-or-later`)**. See [touchcontroller/LICENSE](touchcontroller/LICENSE).

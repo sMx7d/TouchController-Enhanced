@@ -33,6 +33,8 @@ import top.fifthlight.touchcontroller.common.control.action.PlayerActions
 import top.fifthlight.touchcontroller.common.control.action.WidgetTriggerAction
 import top.fifthlight.touchcontroller.common.gal.key.KeyBindingHandler
 import top.fifthlight.touchcontroller.common.gal.key.KeyBindingHandlerFactory
+import top.fifthlight.touchcontroller.common.gal.key.RawKey
+import top.fifthlight.touchcontroller.common.gal.key.RawKeyCategory
 
 fun <Config : ControllerWidget, Value> ControllerWidget.Property<Config, Value>.triggerActionProperty(
     getAction: (Value) -> WidgetTriggerAction?,
@@ -51,6 +53,16 @@ fun <Config : ControllerWidget, Value> ControllerWidget.Property<Config, Value>.
 ) = KeyBindingProperty<Config>(
     getValue = { getKeyBinding(getValue(it)) },
     setValue = { config, value -> setValue(config, setKeyBinding(getValue(config), value)) },
+    name = name,
+)
+
+fun <Config : ControllerWidget, Value> ControllerWidget.Property<Config, Value>.rawKeyProperty(
+    getKeyCode: (Value) -> Int?,
+    setKeyCode: (Value, Int?) -> Value,
+    name: Text,
+) = RawKeyProperty<Config>(
+    getValue = { getKeyCode(getValue(it)) },
+    setValue = { config, value -> setValue(config, setKeyCode(getValue(config), value)) },
     name = name,
 )
 
@@ -202,6 +214,125 @@ class KeyBindingProperty<Config : ControllerWidget>(
 }
 
 @Immutable
+class RawKeyProperty<Config : ControllerWidget>(
+    getValue: (Config) -> Int?,
+    setValue: (Config, Int?) -> Config,
+    private val name: Text,
+) : ControllerWidget.Property<Config, Int?>(getValue, setValue) {
+    @Composable
+    override fun controller(
+        modifier: Modifier,
+        config: ControllerWidget,
+        context: ConfigContext,
+        onConfigChanged: (ControllerWidget) -> Unit,
+    ) {
+        @Suppress("UNCHECKED_CAST")
+        val widgetConfig = config as Config
+        val value = getValue(widgetConfig)
+
+        val categories = remember { RawKeyCategory.entries }
+        val selectedRawKey = remember(value) { value?.let { RawKey.fromKeyCode(it) } }
+
+        Row(
+            modifier = modifier,
+            horizontalArrangement = Arrangement.spacedBy(4),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                modifier = Modifier.weight(1f),
+                text = name,
+            )
+
+            if (value == null) {
+                Text(Text.translatable(Texts.WIDGET_KEY_BINDING_EMPTY))
+            } else {
+                Text(text = Text.literal(RawKey.displayNameFor(value)))
+            }
+
+            var showDialog by remember { mutableStateOf(false) }
+            IconButton(onClick = {
+                showDialog = true
+            }) {
+                Icon(Textures.icon_edit)
+            }
+
+            IconButton(onClick = {
+                onConfigChanged(setValue(config, null))
+            }) {
+                Icon(Textures.icon_delete)
+            }
+
+            AlertDialog(
+                visible = showDialog,
+                modifier = Modifier
+                    .fillMaxWidth(.6f)
+                    .fillMaxHeight(.8f),
+                onDismissRequest = {
+                    showDialog = false
+                },
+                title = {
+                    Text(Text.translatable(Texts.WIDGET_RAW_KEY_SELECT_TITLE))
+                },
+                actions = {
+                    Button(onClick = {
+                        showDialog = false
+                    }) {
+                        Text(Text.translatable(Texts.WIDGET_KEY_BINDING_SELECT_FINISH))
+                    }
+                },
+            ) {
+                Row(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(2),
+                ) {
+                    var selectedCategory by remember {
+                        mutableStateOf(
+                            selectedRawKey?.category ?: categories.first()
+                        )
+                    }
+                    Column(
+                        modifier = Modifier
+                            .weight(3f)
+                            .padding(right = 3)
+                            .verticalScroll(),
+                    ) {
+                        for (category in categories) {
+                            NavigationButton(
+                                modifier = Modifier.fillMaxWidth(),
+                                checked = selectedCategory == category,
+                                onClick = { selectedCategory = category }
+                            ) {
+                                Text(Text.literal(category.displayName))
+                            }
+                        }
+                    }
+                    Column(
+                        modifier = Modifier
+                            .weight(7f)
+                            .verticalScroll(),
+                    ) {
+                        val categoryKeys = RawKey.byCategory[selectedCategory] ?: return@Column
+                        for (key in categoryKeys) {
+                            ListButton(
+                                modifier = Modifier.fillMaxWidth(),
+                                checked = value == key.keyCode,
+                                onClick = {
+                                    onConfigChanged(setValue(config, key.keyCode))
+                                },
+                            ) {
+                                Text(Text.literal(key.displayName))
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Immutable
 class TriggerActionProperty<Config : ControllerWidget>(
     getValue: (Config) -> WidgetTriggerAction?,
     setValue: (Config, WidgetTriggerAction?) -> Config,
@@ -227,6 +358,28 @@ class TriggerActionProperty<Config : ControllerWidget>(
             }
         },
         name = Text.translatable(Texts.WIDGET_TRIGGER_KEY_BINDING),
+    )
+
+    private val rawKeyClickProperty = rawKeyProperty(
+        getKeyCode = { (it as? WidgetTriggerAction.RawKey.Click)?.keyCode },
+        setKeyCode = { config, value ->
+            when (config) {
+                is WidgetTriggerAction.RawKey.Click -> config.copy(keyCode = value)
+                else -> config
+            }
+        },
+        name = Text.translatable(Texts.WIDGET_TRIGGER_RAW_KEY_CODE),
+    )
+
+    private val rawKeyLockProperty = rawKeyProperty(
+        getKeyCode = { (it as? WidgetTriggerAction.RawKey.Lock)?.keyCode },
+        setKeyCode = { config, value ->
+            when (config) {
+                is WidgetTriggerAction.RawKey.Lock -> config.copy(keyCode = value)
+                else -> config
+            }
+        },
+        name = Text.translatable(Texts.WIDGET_TRIGGER_RAW_KEY_CODE),
     )
 
     @Composable
@@ -274,6 +427,11 @@ class TriggerActionProperty<Config : ControllerWidget>(
                                 Pair(Text.translatable(WidgetTriggerAction.Type.KEY.nameId)) {
                                     if (value !is WidgetTriggerAction.Key) {
                                         onConfigChanged(setValue(config, WidgetTriggerAction.Key.Click()))
+                                    }
+                                },
+                                Pair(Text.translatable(WidgetTriggerAction.Type.RAW_KEY.nameId)) {
+                                    if (value !is WidgetTriggerAction.RawKey) {
+                                        onConfigChanged(setValue(config, WidgetTriggerAction.RawKey.Click()))
                                     }
                                 },
                                 Pair(Text.translatable(WidgetTriggerAction.Type.GAME.nameId)) {
@@ -366,6 +524,93 @@ class TriggerActionProperty<Config : ControllerWidget>(
 
                         is WidgetTriggerAction.Key.Lock -> {
                             keyLockBindingProperty.controller()
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Text(
+                                    modifier = Modifier.weight(1f),
+                                    text = Text.translatable(Texts.WIDGET_TRIGGER_KEY_LOCK_TYPE),
+                                )
+                                var expanded by remember { mutableStateOf(false) }
+                                Select(
+                                    expanded = expanded,
+                                    onExpandedChanged = { expanded = it },
+                                    dropDownContent = {
+                                        DropdownItemList(
+                                            modifier = Modifier.verticalScroll(),
+                                            onItemSelected = { expanded = false },
+                                            items = WidgetTriggerAction.Key.Lock.LockActionType.entries.map {
+                                                Pair(Text.translatable(it.nameId)) {
+                                                    onConfigChanged(setValue(config, value.copy(lockType = it)))
+                                                }
+                                            }.toPersistentList()
+                                        )
+                                    }
+                                ) {
+                                    Text(Text.translatable(value.lockType.nameId))
+                                    SelectIcon(expanded = expanded)
+                                }
+                            }
+                        }
+                    }
+                }
+
+                is WidgetTriggerAction.RawKey -> {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(4),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            modifier = Modifier.weight(1f),
+                            text = Text.translatable(Texts.WIDGET_TRIGGER_KEY_TYPE)
+                        )
+                        RadioRow {
+                            RadioBoxItem(
+                                value = value is WidgetTriggerAction.RawKey.Click,
+                                onValueChanged = { checked ->
+                                    if (checked && value !is WidgetTriggerAction.RawKey.Click) {
+                                        onConfigChanged(setValue(config, WidgetTriggerAction.RawKey.Click()))
+                                    }
+                                },
+                            ) {
+                                Text(Text.translatable(Texts.WIDGET_TRIGGER_KEY_CLICK))
+                            }
+                            RadioBoxItem(
+                                value = value is WidgetTriggerAction.RawKey.Lock,
+                                onValueChanged = { checked ->
+                                    if (checked && value !is WidgetTriggerAction.RawKey.Lock) {
+                                        onConfigChanged(setValue(config, WidgetTriggerAction.RawKey.Lock()))
+                                    }
+                                },
+                            ) {
+                                Text(Text.translatable(Texts.WIDGET_TRIGGER_KEY_LOCK))
+                            }
+                        }
+                    }
+                    when (value) {
+                        is WidgetTriggerAction.RawKey.Click -> {
+                            rawKeyClickProperty.controller()
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Text(
+                                    modifier = Modifier.weight(1f),
+                                    text = Text.translatable(Texts.WIDGET_TRIGGER_KEY_KEEP_FOR_CLIENT_TICK),
+                                )
+                                Switch(
+                                    value = value.keepInClientTick,
+                                    onValueChanged = {
+                                        onConfigChanged(setValue(config, value.copy(keepInClientTick = it)))
+                                    }
+                                )
+                            }
+                        }
+
+                        is WidgetTriggerAction.RawKey.Lock -> {
+                            rawKeyLockProperty.controller()
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 verticalAlignment = Alignment.CenterVertically,
@@ -663,6 +908,12 @@ class ButtonTriggerProperty<Config : ControllerWidget>(
         name = Text.translatable(Texts.WIDGET_TRIGGER_PRESS)
     )
 
+    private val pressRawKeyProperty = rawKeyProperty(
+        getKeyCode = { it.pressRawKey },
+        setKeyCode = { config, value -> config.copy(pressRawKey = value) },
+        name = Text.translatable(Texts.WIDGET_TRIGGER_PRESS_RAW_KEY)
+    )
+
     private val releaseTriggerActionProperty = triggerActionProperty(
         getAction = { it.release },
         setAction = { config, value -> config.copy(release = value) },
@@ -696,6 +947,7 @@ class ButtonTriggerProperty<Config : ControllerWidget>(
         ) {
             downTriggerActionProperty.controller()
             pressKeyBindingProperty.controller()
+            pressRawKeyProperty.controller()
             releaseTriggerActionProperty.controller()
             doubleClickTriggerActionProperty.controller()
         }

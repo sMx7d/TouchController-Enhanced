@@ -10,12 +10,16 @@ import top.fifthlight.mergetools.api.ActualConstructor
 import top.fifthlight.mergetools.api.ActualImpl
 import top.fifthlight.touchcontroller.assets.lang.Texts
 import top.fifthlight.touchcontroller.assets.texture.set.BuiltInTextureItems
+import top.fifthlight.touchcontroller.common.condition.compound.OrCondition
+import top.fifthlight.touchcontroller.common.config.layout.ControllerLayout
+import top.fifthlight.touchcontroller.common.config.layout.LayoutLayer
 import top.fifthlight.touchcontroller.common.config.layout.controllerLayoutOf
 import top.fifthlight.touchcontroller.common.config.preset.LayoutPreset
 import top.fifthlight.touchcontroller.common.config.preset.builtin.key.BuiltinPresetKey
 import top.fifthlight.touchcontroller.common.config.preset.builtin.key.BuiltinPresetsProvider
 import top.fifthlight.touchcontroller.common.config.preset.info.PresetControlInfo
 import top.fifthlight.touchcontroller.common.config.preset.topbar.TopBarWidgets
+import top.fifthlight.touchcontroller.common.control.ControllerWidget
 import top.fifthlight.touchcontroller.common.control.widget.boat.BoatButton
 import top.fifthlight.touchcontroller.common.control.widget.custom.ButtonActiveTexture
 import top.fifthlight.touchcontroller.common.control.widget.custom.ButtonTexture
@@ -30,6 +34,36 @@ object BuiltinPresetsProviderImpl : BuiltinPresetsProvider {
     @ActualConstructor
     fun of(): BuiltinPresetsProvider = BuiltinPresetsProviderImpl
 
+    private fun isWidgetHidden(
+        widget: ControllerWidget,
+        hidden: Set<BuiltinPresetKey.HiddenBuiltinButton>,
+    ): Boolean {
+        if (hidden.isEmpty()) return false
+        return when (widget) {
+            is DPad, is Joystick -> BuiltinPresetKey.HiddenBuiltinButton.MOVEMENT in hidden
+            is BoatButton -> BuiltinPresetKey.HiddenBuiltinButton.BOAT in hidden
+            is CustomWidget -> when (val name = widget.name) {
+                is TranslatableName.Translatable -> when (name.identifier) {
+                    Texts.WIDGET_FORWARD_BUTTON_NAME -> BuiltinPresetKey.HiddenBuiltinButton.MOVEMENT in hidden
+                    Texts.WIDGET_JUMP_BUTTON_NAME -> BuiltinPresetKey.HiddenBuiltinButton.JUMP in hidden
+                    Texts.WIDGET_SNEAK_BUTTON_NAME -> BuiltinPresetKey.HiddenBuiltinButton.SNEAK in hidden
+                    Texts.WIDGET_SPRINT_BUTTON_NAME -> BuiltinPresetKey.HiddenBuiltinButton.SPRINT in hidden
+                    Texts.WIDGET_ATTACK_BUTTON_NAME -> BuiltinPresetKey.HiddenBuiltinButton.ATTACK in hidden
+                    Texts.WIDGET_USE_BUTTON_NAME -> BuiltinPresetKey.HiddenBuiltinButton.USE in hidden
+                    Texts.WIDGET_INVENTORY_BUTTON_NAME -> BuiltinPresetKey.HiddenBuiltinButton.INVENTORY in hidden
+                    Texts.WIDGET_SHIELD_BUTTON_NAME -> BuiltinPresetKey.HiddenBuiltinButton.SHIELD in hidden
+                    Texts.WIDGET_ASCEND_BUTTON_NAME,
+                    Texts.WIDGET_DESCEND_BUTTON_NAME -> BuiltinPresetKey.HiddenBuiltinButton.ASCEND_DESCEND in hidden
+                    else -> false
+                }
+
+                else -> false
+            }
+
+            else -> false
+        }
+    }
+
     override fun generate(key: BuiltinPresetKey): LayoutPreset {
         val textureSet = key.textureSet
         val layers = BuiltinLayers(
@@ -42,7 +76,7 @@ object BuiltinPresetsProviderImpl : BuiltinPresetsProvider {
             BuiltinPresetKey.SprintButtonLocation.RIGHT -> layers.sprintRightButton
         }
         val controlStyle = key.controlStyle
-        return LayoutPreset(
+        val basePreset = LayoutPreset(
             name = TranslatableName.Translatable(Texts.PRESET_NAME_BUILTIN),
             controlInfo = PresetControlInfo(
                 splitControls = controlStyle is BuiltinPresetKey.ControlStyle.SplitControls,
@@ -64,7 +98,23 @@ object BuiltinPresetsProviderImpl : BuiltinPresetsProvider {
                     controlStyle !is BuiltinPresetKey.ControlStyle.SplitControls || !controlStyle.buttonInteraction
                 },
             )
-        ).mapWidgets { widget ->
+        ).let { preset ->
+            if (key.hiddenButtons.isEmpty()) {
+                preset
+            } else {
+                preset.copy(
+                    layout = ControllerLayout(
+                        preset.layout.layers.map { layer ->
+                            layer.copy(
+                                widgets = layer.widgets
+                                    .filterNot { isWidgetHidden(it, key.hiddenButtons) }
+                                    .toPersistentList()
+                            )
+                        }.toPersistentList()
+                    )
+                )
+            }
+        }.mapWidgets { widget ->
             when (widget) {
                 is CustomWidget -> {
                     if ((widget.normalTexture as? ButtonTexture.Fixed)?.texture?.textureItem == BuiltInTextureItems.inventory) {
@@ -119,5 +169,18 @@ object BuiltinPresetsProviderImpl : BuiltinPresetsProvider {
                 offset = (widget.offset.toOffset() * key.scale).toIntOffset(),
             )
         }
+        if (key.extraWidgets.isEmpty()) {
+            return basePreset
+        }
+        val extraLayer = LayoutLayer(
+            name = TranslatableName.Translatable(Texts.LAYER_CUSTOM_KEYS_NAME),
+            condition = OrCondition(),
+            widgets = key.extraWidgets.map { it.cloneBase(opacity = key.opacity) }.toPersistentList(),
+        )
+        return basePreset.copy(
+            layout = ControllerLayout(
+                basePreset.layout.layers.add(extraLayer),
+            )
+        )
     }
 }

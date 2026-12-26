@@ -35,6 +35,7 @@ import top.fifthlight.touchcontroller.common.control.ControllerWidget
 import top.fifthlight.touchcontroller.common.ui.config.tab.layout.custom.widget.SideBarScaffold
 import top.fifthlight.touchcontroller.common.ui.config.tab.layout.custom.widgets.component.WidgetsTabComponent
 import top.fifthlight.touchcontroller.common.ui.control.AutoScaleControllerWidget
+import top.fifthlight.touchcontroller.common.ui.preset.QuickKeyPickerDialog
 import top.fifthlight.touchcontroller.common.ui.state.subscribeAsState
 import top.fifthlight.touchcontroller.common.util.name.TranslatableName
 import kotlin.jvm.optionals.getOrNull
@@ -263,6 +264,14 @@ fun WidgetsTabActions(component: WidgetsTabComponent) {
 fun WidgetsTab(component: WidgetsTabComponent) {
     val uiState by component.uiState.subscribeAsState()
     val dialog by component.dialog.subscribeAsState()
+    var showQuickKeyDialog by remember { mutableStateOf(false) }
+
+    QuickKeyPickerDialog(
+        visible = showQuickKeyDialog,
+        defaultOpacity = uiState.newWidgetParams.opacity,
+        onDismissRequest = { showQuickKeyDialog = false },
+        onKeyCreated = { widget -> component.addWidget(widget) },
+    )
 
     AlertDialog(
         value = dialog.child?.instance,
@@ -393,14 +402,25 @@ fun WidgetsTab(component: WidgetsTabComponent) {
         }
     ) {
         when (val listContent = uiState.listContent) {
-            is WidgetsTabComponent.ListContent.BuiltIn -> BuiltInWidgetList(
+            is WidgetsTabComponent.ListContent.BuiltIn -> Column(
                 modifier = Modifier
                     .padding(4)
                     .verticalScroll()
                     .fillMaxSize(),
-                listContent = listContent,
-                onWidgetSelected = component::addWidget,
-            )
+                verticalArrangement = Arrangement.spacedBy(4),
+            ) {
+                GuideButton(
+                    modifier = Modifier.fillMaxWidth(),
+                    onClick = { showQuickKeyDialog = true },
+                ) {
+                    Text(Text.translatable(Texts.SCREEN_CUSTOM_CONTROL_LAYOUT_WIDGETS_ADD_KEY))
+                }
+                BuiltInWidgetList(
+                    modifier = Modifier.fillMaxWidth(),
+                    listContent = listContent,
+                    onWidgetSelected = component::addWidget,
+                )
+            }
 
             is WidgetsTabComponent.ListContent.Custom ->
                 if (listContent.widgets.isEmpty()) {

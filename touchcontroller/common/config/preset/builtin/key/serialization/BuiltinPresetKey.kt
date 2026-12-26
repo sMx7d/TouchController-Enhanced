@@ -8,11 +8,15 @@ package top.fifthlight.touchcontroller.common.config.preset.builtin.key.serializ
 import com.ubertob.kondor.json.*
 import com.ubertob.kondor.json.jsonnode.FieldsValues
 import com.ubertob.kondor.json.jsonnode.NodePath
+import kotlinx.collections.immutable.persistentListOf
+import kotlinx.collections.immutable.persistentSetOf
 import kotlinx.collections.immutable.toPersistentList
+import kotlinx.collections.immutable.toPersistentSet
 import top.fifthlight.touchcontroller.assets.texture.set.BuiltInTextureSets
 import top.fifthlight.touchcontroller.common.assets.serialization.JTextureSet
 import top.fifthlight.touchcontroller.common.config.preset.builtin.key.BuiltinPresetKey
 import top.fifthlight.touchcontroller.common.control.builtin.serialization.JBuiltInWidget
+import top.fifthlight.touchcontroller.common.control.widget.custom.serialization.JCustomWidget
 import top.fifthlight.touchcontroller.common.serialization.enumByName
 import top.fifthlight.touchcontroller.common.serialization.objectConverter
 import top.fifthlight.touchcontroller.common.serialization.sealedByName
@@ -67,6 +71,19 @@ object JTopBarConfig : JObj<BuiltinPresetKey.TopBarConfig>() {
     )
 }
 
+val JHiddenBuiltinButton = enumByName<BuiltinPresetKey.HiddenBuiltinButton> {
+    "movement" encodes BuiltinPresetKey.HiddenBuiltinButton.MOVEMENT
+    "jump" encodes BuiltinPresetKey.HiddenBuiltinButton.JUMP
+    "sneak" encodes BuiltinPresetKey.HiddenBuiltinButton.SNEAK
+    "sprint" encodes BuiltinPresetKey.HiddenBuiltinButton.SPRINT
+    "attack" encodes BuiltinPresetKey.HiddenBuiltinButton.ATTACK
+    "use" encodes BuiltinPresetKey.HiddenBuiltinButton.USE
+    "inventory" encodes BuiltinPresetKey.HiddenBuiltinButton.INVENTORY
+    "shield" encodes BuiltinPresetKey.HiddenBuiltinButton.SHIELD
+    "boat" encodes BuiltinPresetKey.HiddenBuiltinButton.BOAT
+    "ascend_descend" encodes BuiltinPresetKey.HiddenBuiltinButton.ASCEND_DESCEND
+}
+
 object JBuiltinPresetKey : JObj<BuiltinPresetKey>() {
     val texture_set by JFieldMaybe(BuiltinPresetKey::textureSet, JTextureSet)
     val control_style by JFieldMaybe(BuiltinPresetKey::controlStyle, JControlStyle)
@@ -75,6 +92,14 @@ object JBuiltinPresetKey : JObj<BuiltinPresetKey>() {
     val opacity by JFieldMaybe(BuiltinPresetKey::opacity, JFloat)
     val scale by JFieldMaybe(BuiltinPresetKey::scale, JFloat)
     val top_bar by JFieldMaybe(BuiltinPresetKey::topBar, JTopBarConfig)
+    val extra_widgets by JFieldMaybe(
+        { key: BuiltinPresetKey -> key.extraWidgets },
+        JList(JCustomWidget),
+    )
+    val hidden_buttons by JFieldMaybe(
+        { key: BuiltinPresetKey -> key.hiddenButtons.toList() },
+        JList(JHiddenBuiltinButton),
+    )
 
     override fun FieldsValues.deserializeOrThrow(path: NodePath) = BuiltinPresetKey(
         textureSet = (+texture_set) ?: BuiltInTextureSets.classic,
@@ -84,5 +109,7 @@ object JBuiltinPresetKey : JObj<BuiltinPresetKey>() {
         opacity = (+opacity) ?: .6f,
         scale = (+scale) ?: 1f,
         topBar = (+top_bar) ?: BuiltinPresetKey.TopBarConfig(),
+        extraWidgets = (+extra_widgets)?.toPersistentList() ?: persistentListOf(),
+        hiddenButtons = (+hidden_buttons)?.toPersistentSet() ?: persistentSetOf(),
     )
 }

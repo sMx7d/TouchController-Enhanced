@@ -126,9 +126,81 @@ abstract class KeyBindingState {
     }
 }
 
+class RawKeyState(
+    val keyCode: Int,
+    private val onKeyAction: (keyCode: Int, pressed: Boolean) -> Unit,
+) {
+    private var passedClientTick = false
+    private var isDown = false
+
+    private fun updateDownState() {
+        val shouldBeDown = clicked || locked
+        if (shouldBeDown != isDown) {
+            isDown = shouldBeDown
+            onKeyAction(keyCode, shouldBeDown)
+        }
+    }
+
+    fun tap() {
+        onKeyAction(keyCode, true)
+        onKeyAction(keyCode, false)
+    }
+
+    fun renderTick(renderTick: Int) {
+        lockedUuids.values.removeIf { it < renderTick - 1 }
+        if (passedClientTick) {
+            clicked = false
+            passedClientTick = false
+        }
+        updateDownState()
+    }
+
+    fun clientTick(clientTick: Int) {
+        passedClientTick = true
+    }
+
+    var clicked: Boolean = false
+        set(value) {
+            field = value
+            updateDownState()
+        }
+
+    private val lockedUuids = mutableMapOf<Uuid, Int>()
+
+    val locked: Boolean
+        get() = lockedUuids.isNotEmpty()
+
+    fun addLock(uuid: Uuid, renderTick: Int) {
+        lockedUuids[uuid] = renderTick
+        updateDownState()
+    }
+
+    fun clearLock() {
+        lockedUuids.clear()
+        updateDownState()
+    }
+
+    fun clearLock(uuid: Uuid) {
+        lockedUuids.remove(uuid)
+        updateDownState()
+    }
+
+    fun getLock(uuid: Uuid) = lockedUuids[uuid] != null
+
+    fun refreshLock(uuid: Uuid, renderTick: Int) {
+        val lastTick = lockedUuids[uuid]
+        if (lastTick != null) {
+            lockedUuids[uuid] = renderTick
+        }
+    }
+}
+
 interface KeyBindingHandler {
     fun renderTick(renderTick: Int) {
         for (state in getExistingStates()) {
+            state.renderTick(renderTick)
+        }
+        for (state in getExistingRawKeyStates()) {
             state.renderTick(renderTick)
         }
     }
@@ -137,12 +209,18 @@ interface KeyBindingHandler {
         for (state in getExistingStates()) {
             state.clientTick(clientTick)
         }
+        for (state in getExistingRawKeyStates()) {
+            state.clientTick(clientTick)
+        }
     }
 
     fun getState(type: DefaultKeyBindingType): KeyBindingState
     fun getState(id: String): KeyBindingState?
     fun getAllStates(): Map<String, KeyBindingState>
     fun getExistingStates(): Collection<KeyBindingState>
+
+    fun getRawKeyState(keyCode: Int): RawKeyState? = null
+    fun getExistingRawKeyStates(): Collection<RawKeyState> = emptyList()
 
     fun mapDefaultType(type: DefaultKeyBindingType) = getState(type).id
 

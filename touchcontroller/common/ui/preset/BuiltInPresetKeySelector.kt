@@ -98,6 +98,7 @@ fun BuiltInPresetKeySelector(
     value: BuiltinPresetKey,
     onValueChanged: (BuiltinPresetKey) -> Unit,
     onConfigureTopBar: (() -> Unit)? = null,
+    onConfigureKeys: (() -> Unit)? = null,
 ) {
     @Composable
     fun StyleBox(
@@ -215,6 +216,15 @@ fun BuiltInPresetKeySelector(
                     onClick = onConfigureTopBar,
                 ) {
                     Text(Text.translatable(Texts.SCREEN_MANAGE_CONTROL_PRESET_CUSTOMIZE_TOP_BAR))
+                }
+            }
+
+            onConfigureKeys?.let { onConfigureKeys ->
+                GuideButton(
+                    modifier = Modifier.fillMaxWidth(),
+                    onClick = onConfigureKeys,
+                ) {
+                    Text(Text.translatable(Texts.SCREEN_MANAGE_CONTROL_PRESET_CUSTOMIZE_KEYS))
                 }
             }
 

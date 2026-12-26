@@ -11,6 +11,7 @@ kt_merge_library(
         "//touchcontroller/common/ui/config/tab/layout/custom/widget",
         "//touchcontroller/common/ui/config/tab/layout/custom/widgets/component",
         "//touchcontroller/common/ui/control",
+        "//touchcontroller/common/ui/preset",
         "//touchcontroller/common/ui/state",
         "//touchcontroller/common/util/name",
         "//touchcontroller/resources/lang:text_binding",

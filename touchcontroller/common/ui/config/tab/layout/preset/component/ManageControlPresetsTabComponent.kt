@@ -22,12 +22,16 @@ class ManageControlPresetsTabComponent(
         data object Preset : ChildConfig
 
         data class TopBarEditor(val key: BuiltinPresetKey) : ChildConfig
+
+        data class KeysEditor(val key: BuiltinPresetKey) : ChildConfig
     }
 
     sealed interface ChildComponent {
         data object Preset : ChildComponent
 
         data class TopBarEditor(val key: BuiltinPresetKey) : ChildComponent
+
+        data class KeysEditor(val key: BuiltinPresetKey) : ChildComponent
     }
 
     private val navigation = StackNavigation<ChildConfig>()
@@ -41,6 +45,7 @@ class ManageControlPresetsTabComponent(
             when (config) {
                 ChildConfig.Preset -> ChildComponent.Preset
                 is ChildConfig.TopBarEditor -> ChildComponent.TopBarEditor(config.key)
+                is ChildConfig.KeysEditor -> ChildComponent.KeysEditor(config.key)
             }
         },
     )
@@ -56,6 +61,13 @@ class ManageControlPresetsTabComponent(
     fun openTopBarEditor() {
         when (val preset = presetConfig.value) {
             is PresetConfig.BuiltIn -> navigation.pushNew(ChildConfig.TopBarEditor(preset.key))
+            is PresetConfig.Custom -> {}
+        }
+    }
+
+    fun openKeysEditor() {
+        when (val preset = presetConfig.value) {
+            is PresetConfig.BuiltIn -> navigation.pushNew(ChildConfig.KeysEditor(preset.key))
             is PresetConfig.Custom -> {}
         }
     }

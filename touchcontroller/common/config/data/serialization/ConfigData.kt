@@ -56,6 +56,7 @@ object JRegularConfig : JObj<RegularConfig>() {
     val disableHotBarKey by JFieldMaybe(RegularConfig::disableHotBarKey, JBoolean)
     val vibration by JFieldMaybe(RegularConfig::vibration, JBoolean)
     val quickHandSwap by JFieldMaybe(RegularConfig::quickHandSwap, JBoolean)
+    val showMenuCloseButton by JFieldMaybe(RegularConfig::showMenuCloseButton, JBoolean)
 
     override fun FieldsValues.deserializeOrThrow(path: NodePath) = RegularConfig(
         disableMouseMove = (+disableMouseMove) ?: true,
@@ -64,6 +65,7 @@ object JRegularConfig : JObj<RegularConfig>() {
         disableHotBarKey = (+disableHotBarKey) ?: false,
         vibration = (+vibration) ?: true,
         quickHandSwap = (+quickHandSwap) ?: false,
+        showMenuCloseButton = (+showMenuCloseButton) ?: true,
     )
 }
 

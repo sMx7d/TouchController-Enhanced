@@ -25,6 +25,7 @@ import top.fifthlight.touchcontroller.assets.lang.Texts
 import top.fifthlight.touchcontroller.common.config.PresetConfig
 import top.fifthlight.touchcontroller.common.ui.config.tab.layout.preset.component.ManageControlPresetsTabComponent
 import top.fifthlight.touchcontroller.common.ui.preset.BuiltInPresetKeySelector
+import top.fifthlight.touchcontroller.common.ui.preset.PresetKeysConfigureScreen
 import top.fifthlight.touchcontroller.common.ui.preset.TopBarConfigureScreen
 import top.fifthlight.touchcontroller.common.ui.state.subscribeAsState
 import top.fifthlight.touchcontroller.common.ui.theme.LocalTouchControllerTheme
@@ -44,6 +45,12 @@ fun ManageControlPresetsTab(component: ManageControlPresetsTabComponent) {
                     instance.key.copy(topBar = instance.key.topBar.copy(widgets = widgets)),
                 )
             },
+            onBack = component::onBack,
+        )
+
+        is ManageControlPresetsTabComponent.ChildComponent.KeysEditor -> PresetKeysConfigureScreen(
+            key = instance.key,
+            onKeyChanged = component::updateKey,
             onBack = component::onBack,
         )
     }
@@ -71,6 +78,7 @@ private fun PresetScreen(component: ManageControlPresetsTabComponent) {
                 value = preset.key,
                 onValueChanged = component::updateKey,
                 onConfigureTopBar = component::openTopBarEditor,
+                onConfigureKeys = component::openKeysEditor,
             )
 
             is PresetConfig.Custom -> Box(

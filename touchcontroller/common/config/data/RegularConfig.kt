@@ -13,4 +13,5 @@ data class RegularConfig(
     val disableHotBarKey: Boolean = false,
     val vibration: Boolean = true,
     val quickHandSwap: Boolean = false,
+    val showMenuCloseButton: Boolean = true,
 )
